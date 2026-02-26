@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Studies - Saturation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #111827;
+      background-color: #f0f0ed;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.05) 1px, transparent 1px);
+      background-size: 5px 5px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ========== ANIMATIONS ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ========== TOP BORDER ========== */
+    .top-strip {
+      height: 32px;
+      border-bottom: 1px solid #e5e7eb;
+      background-image: repeating-linear-gradient(
+        -55deg, transparent, transparent 5px,
+        rgba(209, 213, 219, 0.35) 5px, rgba(209, 213, 219, 0.35) 6px
+      );
+      background-color: #fafafa;
+    }
+
+    /* ========== NAVIGATION ========== */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .nav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 24px; height: 24px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .logo-icon svg { width: 14px; height: 14px; }
+    .logo-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: -0.6px;
+      text-transform: uppercase;
+      color: #111827;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.275px;
+      color: #6b7280;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: #111827; }
+    .nav-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+      color: #1a1a1a;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      padding: 7px 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .nav-btn svg { width: 16px; height: 16px; transition: transform 0.2s; }
+    .nav-btn:hover svg { transform: translateX(3px); }
+
+    /* ========== MAIN CONTENT WRAPPER ========== */
+    .main-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+    }
+    .main-wrap::before,
+    .main-wrap::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 20px;
+      background-image: repeating-linear-gradient(
+        -55deg, transparent, transparent 5px,
+        rgba(209, 213, 219, 0.35) 5px, rgba(209, 213, 219, 0.35) 6px
+      );
+      background-color: #fafafa;
+      z-index: 0;
+    }
+    .main-wrap::before { left: 0; box-shadow: -6px 0 16px rgba(0,0,0,0.04); }
+    .main-wrap::after { right: 0; box-shadow: 6px 0 16px rgba(0,0,0,0.04); }
+    .content-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: #fff;
+      border-left: 1px solid #e5e7eb;
+      border-right: 1px solid #e5e7eb;
+      position: relative;
+      z-index: 1;
+      box-shadow: -8px 0 20px rgba(0,0,0,0.04), 8px 0 20px rgba(0,0,0,0.04);
+    }
+    .content-inner::before,
+    .content-inner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      background-color: #d1d5db;
+      z-index: 101;
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    }
+    .content-inner::before { left: -8px; }
+    .content-inner::after { right: -8px; }
+
+    /* ========== PAGE HERO ========== */
+    .page-hero {
+      text-align: center;
+      padding: 96px 48px 80px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .diff-badge {
+      display: inline-flex;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: #059669;
+      background: #ecfdf5;
+      padding: 5px 9px;
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .diff-badge::before,
+    .diff-badge::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: #059669;
+      border-style: solid;
+    }
+    .diff-badge::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+    .diff-badge::after  { top: -1px; right: -1px; border-width: 1.5px 1.5px 0 0; }
+    .badge-corner-bl,
+    .badge-corner-br {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: #059669;
+      border-style: solid;
+    }
+    .badge-corner-bl { bottom: -1px; left: -1px; border-width: 0 0 1.5px 1.5px; }
+    .badge-corner-br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+    .page-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(32px, 3.5vw, 48px);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -1.2px;
+      max-width: 768px;
+      margin: 0 auto 24px;
+    }
+    .page-desc {
+      font-size: 18px;
+      line-height: 28px;
+      color: #6b7280;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ========== CASE STUDIES GRID ========== */
+    .cases-section {
+      padding: 80px 48px;
+    }
+    .cases-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .case-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      padding: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      transition: all 0.3s;
+    }
+    .case-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    }
+    .case-left {}
+    .case-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+    .case-company {
+      font-family: 'Inter', sans-serif;
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.3;
+      margin-bottom: 16px;
+    }
+    .case-challenge {
+      font-size: 16px;
+      line-height: 26px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+    .case-approach-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #059669;
+      margin-bottom: 8px;
+    }
+    .case-approach {
+      font-size: 15px;
+      line-height: 24px;
+      color: #4b5563;
+    }
+    .case-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #f9f9f7;
+      border: 1px solid #f3f4f6;
+      padding: 48px;
+      text-align: center;
+    }
+    .case-metric {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(48px, 6vw, 72px);
+      font-weight: 400;
+      letter-spacing: -3px;
+      color: #10b981;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .case-metric-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+    .case-outcome {
+      font-size: 15px;
+      line-height: 24px;
+      color: #4b5563;
+      max-width: 320px;
+    }
+
+    /* ========== CTA SECTION ========== */
+    .cta-section {
+      display: flex;
+      border-top: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f9f9f7;
+    }
+    .cta-left {
+      flex: 1;
+      padding: 128px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .cta-right {
+      flex: 1;
+      background: #fafafa;
+      border-left: 1px solid #e5e7eb;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-grid-lines {
+      position: absolute;
+      inset: 0;
+      display: flex;
+    }
+    .cta-grid-line {
+      flex: 1;
+      border-right: 1px solid rgba(229,231,235,0.6);
+    }
+    .cta-stripes {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      display: flex;
+    }
+    .cta-stripe { height: 100%; backdrop-filter: blur(2px); }
+    .cta-stripe-1 { width: 32px; background: rgba(16,185,129,0.05); border-left: 1px solid rgba(16,185,129,0.1); }
+    .cta-stripe-2 { width: 32px; background: rgba(16,185,129,0.1); border-left: 1px solid rgba(16,185,129,0.2); }
+    .cta-stripe-3 { width: 48px; background: rgba(16,185,129,0.2); border-left: 1px solid rgba(16,185,129,0.3); position: relative; }
+    .cta-stripe-4 { width: 64px; background: rgba(16,185,129,0.4); border-left: 1px solid rgba(16,185,129,0.4); }
+    .cta-stripe-5 { width: 96px; background: #10b981; border-left: 1px solid #059669; }
+    .cta-stripe-text {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-90deg);
+      transform-origin: center center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #065f46;
+      white-space: nowrap;
+    }
+    .cta-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(36px, 4.5vw, 60px);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -1.8px;
+      margin-bottom: 24px;
+    }
+    .cta-heading em { color: #10b981; font-style: italic; }
+    .cta-desc {
+      font-size: 18px;
+      line-height: 29.25px;
+      color: #6b7280;
+      max-width: 448px;
+      margin-bottom: 32px;
+    }
+    .cta-btn {
+      background: #111;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.35px;
+      padding: 0 24px 0 32px;
+      height: 56px;
+      width: fit-content;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+    .cta-btn:hover { background: #10b981; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16,185,129,0.3); }
+    .cta-btn .arrow-circle {
+      width: 24px; height: 24px;
+      background: rgba(55,65,81,0.5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+    .cta-btn:hover .arrow-circle { background: rgba(255,255,255,0.2); }
+    .cta-btn .arrow-circle svg { width: 14px; height: 14px; }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-collab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #9ca3af;
+      letter-spacing: 0.2px;
+    }
+    .footer-right {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-link:hover { color: #111827; }
+
+    /* ========== BOTTOM SATURATION CANVAS ========== */
+    .saturation-section {
+      position: relative;
+      height: 450px;
+      overflow: hidden;
+      border-top: 1px solid #e5e7eb;
+    }
+    #saturation-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .case-card { grid-template-columns: 1fr; }
+      .cta-section { flex-direction: column; }
+      .cta-right { min-height: 300px; }
+      .cases-section { padding: 80px 48px; }
+    }
+    @media (max-width: 768px) {
+      /* Halve decorative borders & top strip on mobile */
+      .main-wrap { padding: 0 10px; }
+      .main-wrap::before, .main-wrap::after { width: 10px; }
+      .top-strip { height: 16px; }
+      /* Hide diamond decorations */
+      .content-inner::before, .content-inner::after { display: none; }
+
+      .page-hero { padding: 48px 16px 56px; }
+      .cases-section { padding: 64px 16px; }
+      .case-card { padding: 32px; gap: 32px; }
+      .nav-link { display: none; }
+      .footer { flex-direction: column; gap: 24px; padding: 32px 16px; }
+      .cta-left { padding: 80px 16px; }
+    }
+    @media (max-width: 480px) {
+      .main-wrap { padding: 0 6px; }
+      .main-wrap::before, .main-wrap::after { width: 6px; }
+      .top-strip { height: 12px; }
+
+      .page-heading { letter-spacing: -1px; }
+      .page-hero { padding: 48px 12px 56px; }
+      .cases-section { padding: 64px 12px; }
+      .cta-left { padding: 80px 12px; }
+      .footer { padding: 32px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-wrap">
+    <div class="content-inner">
+
+      <!-- Top Border Strip -->
+      <div class="top-strip"></div>
+
+      <!-- Navigation -->
+      <nav class="nav">
+        <div class="nav-inner">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">
+              <svg viewBox="0 0 19 19" fill="#10b981">
+                <rect x="4" y="0" width="3" height="3" rx="0.75"/><rect x="8" y="0" width="3" height="3" rx="0.75"/><rect x="12" y="0" width="3" height="3" rx="0.75"/>
+                <rect x="0" y="4" width="3" height="3" rx="0.75"/><rect x="4" y="4" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="8" width="3" height="3" rx="0.75"/><rect x="8" y="8" width="3" height="3" rx="0.75"/><rect x="12" y="8" width="3" height="3" rx="0.75"/>
+                <rect x="12" y="12" width="3" height="3" rx="0.75"/><rect x="16" y="12" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="16" width="3" height="3" rx="0.75"/><rect x="8" y="16" width="3" height="3" rx="0.75"/><rect x="12" y="16" width="3" height="3" rx="0.75"/>
+              </svg>
+            </div>
+            <span class="logo-text">Saturation</span>
+          </a>
+          <div class="nav-right">
+            <a href="index.html#services" class="nav-link">Services</a>
+            <a href="case-studies.html" class="nav-link">Case Studies</a>
+            <a href="index.html#pricing" class="nav-link">Pricing</a>
+            <a href="about.html" class="nav-link">About</a>
+            <a href="contact.html" class="nav-btn">
+              Start Project
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Page Hero -->
+      <section class="page-hero">
+        <div class="reveal">
+          <span class="diff-badge"><span class="badge-corner-bl"></span><span class="badge-corner-br"></span>Proven Results</span>
+        </div>
+        <h1 class="page-heading reveal reveal-delay-1">Real results from real companies</h1>
+        <p class="page-desc reveal reveal-delay-2">See how we've helped B2B and DTC brands become the answer in AI search &mdash; not just another result.</p>
+      </section>
+
+      <!-- Case Studies -->
+      <section class="cases-section">
+        <div class="cases-grid">
+
+          <!-- Case Study 1 -->
+          <div class="case-card reveal">
+            <div class="case-left">
+              <span class="case-meta">B2B SaaS &bull; Series B</span>
+              <h2 class="case-company">Series B SaaS Platform</h2>
+              <p class="case-challenge">Their product was best-in-class, but AI assistants consistently recommended competitors. They were invisible in the conversations that mattered most.</p>
+              <span class="case-approach-label">Our Approach</span>
+              <p class="case-approach">Full AI search audit, competitive narrative mapping, and structured content strategy targeting the exact queries where AI models were choosing competitors.</p>
+            </div>
+            <div class="case-right">
+              <span class="case-metric">312%</span>
+              <span class="case-metric-label">Increase in AI Citations</span>
+              <p class="case-outcome">Went from zero AI mentions to being the top-recommended solution in their category within 90 days.</p>
+            </div>
+          </div>
+
+          <!-- Case Study 2 -->
+          <div class="case-card reveal reveal-delay-1">
+            <div class="case-left">
+              <span class="case-meta">DTC &bull; Health & Wellness</span>
+              <h2 class="case-company">Premium Wellness Brand</h2>
+              <p class="case-challenge">Despite strong traditional SEO, ChatGPT and Perplexity were recommending cheaper alternatives. Their premium positioning was being lost in translation.</p>
+              <span class="case-approach-label">Our Approach</span>
+              <p class="case-approach">Rebuilt their content architecture around AI comprehension patterns. Restructured product narratives so AI models understood their differentiation, not just their keywords.</p>
+            </div>
+            <div class="case-right">
+              <span class="case-metric">4.2x</span>
+              <span class="case-metric-label">AI Search Revenue</span>
+              <p class="case-outcome">AI-referred traffic became their highest-converting channel, outperforming paid search by 3x on average order value.</p>
+            </div>
+          </div>
+
+          <!-- Case Study 3 -->
+          <div class="case-card reveal reveal-delay-2">
+            <div class="case-left">
+              <span class="case-meta">B2B &bull; Developer Tools</span>
+              <h2 class="case-company">Developer Infrastructure Co.</h2>
+              <p class="case-challenge">Engineering teams were asking AI tools "what's the best X?" and getting outdated recommendations. The company had no strategy for influencing those answers.</p>
+              <span class="case-approach-label">Our Approach</span>
+              <p class="case-approach">Created a technical content ecosystem designed for AI consumption. Published comparison frameworks, integration guides, and structured data that AI models could parse and recommend.</p>
+            </div>
+            <div class="case-right">
+              <span class="case-metric">89%</span>
+              <span class="case-metric-label">Mention Rate</span>
+              <p class="case-outcome">Now mentioned in 89% of relevant AI-generated recommendations, up from 12% at project start.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CTA Section -->
+      <section class="cta-section">
+        <div class="cta-left">
+          <h2 class="cta-heading reveal">Want results<br>like <em>these</em>?</h2>
+          <p class="cta-desc reveal reveal-delay-1">Every engagement starts with a free AI search audit. We'll show you exactly where you stand &mdash; and what it'll take to own your category.</p>
+          <a href="contact.html" class="cta-btn reveal reveal-delay-2">
+            Get Your Free Audit
+            <span class="arrow-circle">
+              <svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 7h8M8 4l3 3-3 3"/></svg>
+            </span>
+          </a>
+        </div>
+        <div class="cta-right">
+          <div class="cta-grid-lines">
+            <div class="cta-grid-line"></div>
+            <div class="cta-grid-line"></div>
+            <div class="cta-grid-line"></div>
+            <div class="cta-grid-line"></div>
+            <div class="cta-grid-line"></div>
+            <div class="cta-grid-line"></div>
+            <div class="cta-grid-line"></div>
+            <div class="cta-grid-line" style="border-right:none"></div>
+          </div>
+          <div class="cta-stripes">
+            <div class="cta-stripe cta-stripe-1"></div>
+            <div class="cta-stripe cta-stripe-2"></div>
+            <div class="cta-stripe cta-stripe-3">
+              <span class="cta-stripe-text">SYSTEM_READY</span>
+            </div>
+            <div class="cta-stripe cta-stripe-4"></div>
+            <div class="cta-stripe cta-stripe-5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-left">
+          <div class="footer-logo-row">
+            <div class="logo-icon" style="width:20px;height:20px">
+              <svg viewBox="0 0 19 19" fill="#10b981" style="width:12px;height:12px">
+                <rect x="4" y="0" width="3" height="3" rx="0.75"/><rect x="8" y="0" width="3" height="3" rx="0.75"/><rect x="12" y="0" width="3" height="3" rx="0.75"/>
+                <rect x="0" y="4" width="3" height="3" rx="0.75"/><rect x="4" y="4" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="8" width="3" height="3" rx="0.75"/><rect x="8" y="8" width="3" height="3" rx="0.75"/><rect x="12" y="8" width="3" height="3" rx="0.75"/>
+                <rect x="12" y="12" width="3" height="3" rx="0.75"/><rect x="16" y="12" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="16" width="3" height="3" rx="0.75"/><rect x="8" y="16" width="3" height="3" rx="0.75"/><rect x="12" y="16" width="3" height="3" rx="0.75"/>
+              </svg>
+            </div>
+            <span class="logo-text" style="font-size:11px">Saturation</span>
+          </div>
+          <span class="footer-collab">A collaboration between Galactic Fed and Demand Curve</span>
+        </div>
+        <div class="footer-right">
+          <a href="#" class="footer-link">Privacy</a>
+          <a href="#" class="footer-link">Terms</a>
+          <a href="#" class="footer-link">Twitter</a>
+        </div>
+      </footer>
+
+      <!-- Bottom Saturation Canvas -->
+      <section class="saturation-section">
+        <canvas id="saturation-canvas"></canvas>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    // ========== SCROLL REVEAL ==========
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    reveals.forEach(el => observer.observe(el));
+
+    // ========== NAV SHADOW ON SCROLL ==========
+    const nav = document.querySelector('.nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 10) {
+        nav.style.boxShadow = '0 1px 8px rgba(0,0,0,0.06)';
+      } else {
+        nav.style.boxShadow = 'none';
+      }
+    });
+
+    // ========== BOTTOM SATURATION TEXT CANVAS ==========
+    (function() {
+      const canvas = document.getElementById('saturation-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const squareSize = 10;
+      const gap = 3;
+      const step = squareSize + gap;
+      let cols, rows, time = 0;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        cols = Math.ceil(canvas.width / step) + 1;
+        rows = Math.ceil(canvas.height / step) + 1;
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        time += 0.004;
+
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var x = c * step;
+            var y = r * step;
+            var wave = Math.sin(c * 0.3 + r * 0.25 - time * 3) * 0.5 + 0.5;
+            var color, alpha;
+            if (wave > 0.5) {
+              color = '16, 185, 129';
+              alpha = 0.3 + wave * 0.5;
+            } else {
+              color = '209, 213, 219';
+              alpha = 0.35 + wave * 0.35;
+            }
+            ctx.fillStyle = 'rgba(' + color + ',' + alpha + ')';
+            ctx.fillRect(x, y, squareSize, squareSize);
+          }
+        }
+
+        if (!draw.maskCanvas) {
+          draw.maskCanvas = document.createElement('canvas');
+          draw.maskCtx = draw.maskCanvas.getContext('2d');
+        }
+        var mc = draw.maskCanvas;
+        var mx = draw.maskCtx;
+        mc.width = canvas.width;
+        mc.height = canvas.height;
+        mx.clearRect(0, 0, mc.width, mc.height);
+
+        var fontSize = Math.min(canvas.width * 0.15, 240);
+        mx.font = '400 ' + fontSize + 'px "JetBrains Mono", monospace';
+        mx.textAlign = 'center';
+        mx.textBaseline = 'middle';
+        mx.fillStyle = '#000';
+        mx.fillText('Saturation', mc.width / 2, mc.height * 0.35);
+
+        if (!draw.particles) draw.particles = [];
+        if (!draw.lastSpawn) draw.lastSpawn = 0;
+        var particles = draw.particles;
+
+        if (time - draw.lastSpawn > 0.15) {
+          draw.lastSpawn = time;
+          var imgData = mx.getImageData(0, 0, mc.width, mc.height);
+          var px = imgData.data;
+          for (var s = 0; s < 8; s++) {
+            var sc = Math.floor(Math.random() * cols);
+            var sx = sc * step + Math.floor(squareSize / 2);
+            if (sx >= mc.width) continue;
+            var bottomY = -1;
+            for (var sy = mc.height - 1; sy >= 0; sy--) {
+              var idx = (sy * mc.width + sx) * 4;
+              if (px[idx + 3] > 128) { bottomY = sy; break; }
+            }
+            if (bottomY < 0) continue;
+            particles.push({
+              x: sc * step, y: bottomY,
+              speed: 0.4 + Math.random() * 1.2,
+              alpha: 0.6 + Math.random() * 0.4,
+              green: Math.random() > 0.4
+            });
+          }
+        }
+
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i];
+          p.y += p.speed;
+          p.alpha -= 0.004;
+          if (p.alpha <= 0 || p.y > mc.height) { particles.splice(i, 1); continue; }
+          mx.globalAlpha = p.alpha;
+          mx.fillRect(p.x, p.y, squareSize, squareSize);
+        }
+        mx.globalAlpha = 1;
+        if (particles.length > 300) particles.splice(0, particles.length - 300);
+
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(mc, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      draw();
+      window.addEventListener('resize', resize);
+    })();
+  </script>
+</body>
+</html>

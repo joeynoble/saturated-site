@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Saturation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #111827;
+      background-color: #f0f0ed;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.05) 1px, transparent 1px);
+      background-size: 5px 5px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ========== ANIMATIONS ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ========== TOP BORDER ========== */
+    .top-strip {
+      height: 32px;
+      border-bottom: 1px solid #e5e7eb;
+      background-image: repeating-linear-gradient(
+        -55deg, transparent, transparent 5px,
+        rgba(209, 213, 219, 0.35) 5px, rgba(209, 213, 219, 0.35) 6px
+      );
+      background-color: #fafafa;
+    }
+
+    /* ========== NAVIGATION ========== */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .nav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 24px; height: 24px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .logo-icon svg { width: 14px; height: 14px; }
+    .logo-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: -0.6px;
+      text-transform: uppercase;
+      color: #111827;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.275px;
+      color: #6b7280;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: #111827; }
+    .nav-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+      color: #1a1a1a;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      padding: 7px 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .nav-btn svg { width: 16px; height: 16px; transition: transform 0.2s; }
+    .nav-btn:hover svg { transform: translateX(3px); }
+
+    /* ========== MAIN CONTENT WRAPPER ========== */
+    .main-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+    }
+    .main-wrap::before,
+    .main-wrap::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 20px;
+      background-image: repeating-linear-gradient(
+        -55deg, transparent, transparent 5px,
+        rgba(209, 213, 219, 0.35) 5px, rgba(209, 213, 219, 0.35) 6px
+      );
+      background-color: #fafafa;
+      z-index: 0;
+    }
+    .main-wrap::before { left: 0; box-shadow: -6px 0 16px rgba(0,0,0,0.04); }
+    .main-wrap::after { right: 0; box-shadow: 6px 0 16px rgba(0,0,0,0.04); }
+    .content-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: #fff;
+      border-left: 1px solid #e5e7eb;
+      border-right: 1px solid #e5e7eb;
+      position: relative;
+      z-index: 1;
+      box-shadow: -8px 0 20px rgba(0,0,0,0.04), 8px 0 20px rgba(0,0,0,0.04);
+    }
+    .content-inner::before,
+    .content-inner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      background-color: #d1d5db;
+      z-index: 101;
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    }
+    .content-inner::before { left: -8px; }
+    .content-inner::after { right: -8px; }
+
+    /* ========== PAGE HERO ========== */
+    .page-hero {
+      text-align: center;
+      padding: 96px 48px 80px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .diff-badge {
+      display: inline-flex;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: #059669;
+      background: #ecfdf5;
+      padding: 5px 9px;
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .diff-badge::before,
+    .diff-badge::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: #059669;
+      border-style: solid;
+    }
+    .diff-badge::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+    .diff-badge::after  { top: -1px; right: -1px; border-width: 1.5px 1.5px 0 0; }
+    .badge-corner-bl,
+    .badge-corner-br {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: #059669;
+      border-style: solid;
+    }
+    .badge-corner-bl { bottom: -1px; left: -1px; border-width: 0 0 1.5px 1.5px; }
+    .badge-corner-br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+    .page-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(32px, 3.5vw, 48px);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -1.2px;
+      max-width: 768px;
+      margin: 0 auto 24px;
+    }
+    .page-desc {
+      font-size: 18px;
+      line-height: 28px;
+      color: #6b7280;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ========== CONTACT SECTION ========== */
+    .contact-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .contact-form-wrap {
+      padding: 64px 48px;
+    }
+    .form-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      margin-bottom: 32px;
+    }
+    .form-group {
+      margin-bottom: 24px;
+    }
+    .form-label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: #111827;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: #10b981;
+    }
+    .form-textarea {
+      height: 120px;
+      resize: vertical;
+    }
+    .form-submit {
+      background: #111;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.35px;
+      padding: 0 24px 0 32px;
+      height: 48px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s;
+      margin-top: 8px;
+    }
+    .form-submit:hover {
+      background: #10b981;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(16,185,129,0.3);
+    }
+    .form-submit .arrow-circle {
+      width: 20px; height: 20px;
+      background: rgba(55,65,81,0.5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+    .form-submit:hover .arrow-circle { background: rgba(255,255,255,0.2); }
+    .form-submit .arrow-circle svg { width: 12px; height: 12px; }
+
+    /* ========== CONTACT SIDEBAR ========== */
+    .contact-sidebar {
+      padding: 64px 48px;
+      background: #f9f9f7;
+      border-left: 1px solid #e5e7eb;
+    }
+    .sidebar-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      margin-bottom: 32px;
+    }
+    .trust-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .trust-icon {
+      width: 20px; height: 20px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .trust-icon svg { width: 10px; height: 10px; color: #6b7280; }
+    .trust-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+      color: #6b7280;
+    }
+    .booking-block {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 48px;
+    }
+    .booking-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #059669;
+      margin-bottom: 12px;
+    }
+    .booking-heading {
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 28px;
+      margin-bottom: 12px;
+    }
+    .booking-desc {
+      font-size: 15px;
+      line-height: 24px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+    .booking-placeholder {
+      background: #fff;
+      border: 1px dashed #d1d5db;
+      padding: 32px;
+      text-align: center;
+    }
+    .booking-placeholder-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .footer-left { display: flex; flex-direction: column; gap: 8px; }
+    .footer-logo-row { display: flex; align-items: center; gap: 8px; }
+    .footer-collab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #9ca3af;
+      letter-spacing: 0.2px;
+    }
+    .footer-right { display: flex; gap: 24px; }
+    .footer-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-link:hover { color: #111827; }
+
+    /* ========== BOTTOM SATURATION CANVAS ========== */
+    .saturation-section {
+      position: relative;
+      height: 450px;
+      overflow: hidden;
+      border-top: 1px solid #e5e7eb;
+    }
+    #saturation-canvas { width: 100%; height: 100%; display: block; }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .contact-section { grid-template-columns: 1fr; }
+      .contact-sidebar { border-left: none; border-top: 1px solid #e5e7eb; }
+    }
+    @media (max-width: 768px) {
+      /* Halve decorative borders & top strip on mobile */
+      .main-wrap { padding: 0 10px; }
+      .main-wrap::before, .main-wrap::after { width: 10px; }
+      .top-strip { height: 16px; }
+      /* Hide diamond decorations */
+      .content-inner::before, .content-inner::after { display: none; }
+
+      .page-hero { padding: 48px 16px 56px; }
+      .contact-form-wrap { padding: 48px 16px; }
+      .contact-sidebar { padding: 48px 16px; }
+      .nav-link { display: none; }
+      .footer { flex-direction: column; gap: 24px; padding: 32px 16px; }
+    }
+    @media (max-width: 480px) {
+      .main-wrap { padding: 0 6px; }
+      .main-wrap::before, .main-wrap::after { width: 6px; }
+      .top-strip { height: 12px; }
+
+      .page-heading { letter-spacing: -1px; }
+      .page-hero { padding: 48px 12px 56px; }
+      .contact-form-wrap { padding: 48px 12px; }
+      .contact-sidebar { padding: 48px 12px; }
+      .footer { padding: 32px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-wrap">
+    <div class="content-inner">
+
+      <!-- Top Border Strip -->
+      <div class="top-strip"></div>
+
+      <!-- Navigation -->
+      <nav class="nav">
+        <div class="nav-inner">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">
+              <svg viewBox="0 0 19 19" fill="#10b981">
+                <rect x="4" y="0" width="3" height="3" rx="0.75"/><rect x="8" y="0" width="3" height="3" rx="0.75"/><rect x="12" y="0" width="3" height="3" rx="0.75"/>
+                <rect x="0" y="4" width="3" height="3" rx="0.75"/><rect x="4" y="4" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="8" width="3" height="3" rx="0.75"/><rect x="8" y="8" width="3" height="3" rx="0.75"/><rect x="12" y="8" width="3" height="3" rx="0.75"/>
+                <rect x="12" y="12" width="3" height="3" rx="0.75"/><rect x="16" y="12" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="16" width="3" height="3" rx="0.75"/><rect x="8" y="16" width="3" height="3" rx="0.75"/><rect x="12" y="16" width="3" height="3" rx="0.75"/>
+              </svg>
+            </div>
+            <span class="logo-text">Saturation</span>
+          </a>
+          <div class="nav-right">
+            <a href="index.html#services" class="nav-link">Services</a>
+            <a href="case-studies.html" class="nav-link">Case Studies</a>
+            <a href="index.html#pricing" class="nav-link">Pricing</a>
+            <a href="about.html" class="nav-link">About</a>
+            <a href="contact.html" class="nav-btn">
+              Start Project
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Page Hero -->
+      <section class="page-hero">
+        <div class="reveal">
+          <span class="diff-badge"><span class="badge-corner-bl"></span><span class="badge-corner-br"></span>Get Started</span>
+        </div>
+        <h1 class="page-heading reveal reveal-delay-1">Let's talk about your AI search strategy</h1>
+        <p class="page-desc reveal reveal-delay-2">Tell us about your brand and goals. Every engagement starts with a free AI search audit &mdash; no commitment required.</p>
+      </section>
+
+      <!-- Contact Section -->
+      <section class="contact-section">
+        <div class="contact-form-wrap">
+          <span class="form-title reveal">Send us a message</span>
+          <form onsubmit="return false;">
+            <div class="form-group reveal reveal-delay-1">
+              <label class="form-label" for="name">Your Name</label>
+              <input class="form-input" type="text" id="name" placeholder="Jane Smith">
+            </div>
+            <div class="form-group reveal reveal-delay-1">
+              <label class="form-label" for="email">Work Email</label>
+              <input class="form-input" type="email" id="email" placeholder="jane@company.com">
+            </div>
+            <div class="form-group reveal reveal-delay-2">
+              <label class="form-label" for="company">Company</label>
+              <input class="form-input" type="text" id="company" placeholder="Company name">
+            </div>
+            <div class="form-group reveal reveal-delay-2">
+              <label class="form-label" for="message">How can we help?</label>
+              <textarea class="form-textarea" id="message" placeholder="Tell us about your brand, your goals, and where you want AI search to take you..."></textarea>
+            </div>
+            <button type="submit" class="form-submit reveal reveal-delay-3">
+              Send Message
+              <span class="arrow-circle">
+                <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.5"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+              </span>
+            </button>
+          </form>
+        </div>
+
+        <div class="contact-sidebar">
+          <span class="sidebar-title reveal">What to expect</span>
+          <div class="trust-list reveal reveal-delay-1">
+            <div class="trust-item">
+              <div class="trust-icon">
+                <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 5l2.5 2.5L8 3"/></svg>
+              </div>
+              <span class="trust-text">No-pressure consultation</span>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon">
+                <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="5" cy="5" r="4"/><path d="M5 3v2l1.5 1"/></svg>
+              </div>
+              <span class="trust-text">Typically respond within 24 hours</span>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon">
+                <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="5" cy="4" r="2.5"/><path d="M1 9c0-2.2 1.8-4 4-4s4 1.8 4 4"/></svg>
+              </div>
+              <span class="trust-text">Talk to a senior strategist, not a sales rep</span>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon">
+                <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 1v8M1 5h8"/></svg>
+              </div>
+              <span class="trust-text">Free AI search audit included</span>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon">
+                <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/><path d="M3.5 5l1.5 1.5 2-2.5"/></svg>
+              </div>
+              <span class="trust-text">Custom proposal tailored to your category</span>
+            </div>
+          </div>
+
+          <div class="booking-block reveal reveal-delay-2">
+            <span class="booking-label">Prefer to book directly?</span>
+            <h3 class="booking-heading">Schedule a 30-minute strategy call</h3>
+            <p class="booking-desc">Skip the form and book time directly with a senior strategist on our team.</p>
+            <div class="booking-placeholder">
+              <span class="booking-placeholder-text">Calendar booking coming soon</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-left">
+          <div class="footer-logo-row">
+            <div class="logo-icon" style="width:20px;height:20px">
+              <svg viewBox="0 0 19 19" fill="#10b981" style="width:12px;height:12px">
+                <rect x="4" y="0" width="3" height="3" rx="0.75"/><rect x="8" y="0" width="3" height="3" rx="0.75"/><rect x="12" y="0" width="3" height="3" rx="0.75"/>
+                <rect x="0" y="4" width="3" height="3" rx="0.75"/><rect x="4" y="4" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="8" width="3" height="3" rx="0.75"/><rect x="8" y="8" width="3" height="3" rx="0.75"/><rect x="12" y="8" width="3" height="3" rx="0.75"/>
+                <rect x="12" y="12" width="3" height="3" rx="0.75"/><rect x="16" y="12" width="3" height="3" rx="0.75"/>
+                <rect x="4" y="16" width="3" height="3" rx="0.75"/><rect x="8" y="16" width="3" height="3" rx="0.75"/><rect x="12" y="16" width="3" height="3" rx="0.75"/>
+              </svg>
+            </div>
+            <span class="logo-text" style="font-size:11px">Saturation</span>
+          </div>
+          <span class="footer-collab">A collaboration between Galactic Fed and Demand Curve</span>
+        </div>
+        <div class="footer-right">
+          <a href="#" class="footer-link">Privacy</a>
+          <a href="#" class="footer-link">Terms</a>
+          <a href="#" class="footer-link">Twitter</a>
+        </div>
+      </footer>
+
+      <!-- Bottom Saturation Canvas -->
+      <section class="saturation-section">
+        <canvas id="saturation-canvas"></canvas>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    // ========== SCROLL REVEAL ==========
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    reveals.forEach(el => observer.observe(el));
+
+    // ========== NAV SHADOW ON SCROLL ==========
+    const nav = document.querySelector('.nav');
+    window.addEventListener('scroll', () => {
+      nav.style.boxShadow = window.scrollY > 10 ? '0 1px 8px rgba(0,0,0,0.06)' : 'none';
+    });
+
+    // ========== BOTTOM SATURATION TEXT CANVAS ==========
+    (function() {
+      const canvas = document.getElementById('saturation-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const squareSize = 10;
+      const gap = 3;
+      const step = squareSize + gap;
+      let cols, rows, time = 0;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        cols = Math.ceil(canvas.width / step) + 1;
+        rows = Math.ceil(canvas.height / step) + 1;
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        time += 0.004;
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var x = c * step;
+            var y = r * step;
+            var wave = Math.sin(c * 0.3 + r * 0.25 - time * 3) * 0.5 + 0.5;
+            var color, alpha;
+            if (wave > 0.5) { color = '16, 185, 129'; alpha = 0.3 + wave * 0.5; }
+            else { color = '209, 213, 219'; alpha = 0.35 + wave * 0.35; }
+            ctx.fillStyle = 'rgba(' + color + ',' + alpha + ')';
+            ctx.fillRect(x, y, squareSize, squareSize);
+          }
+        }
+        if (!draw.maskCanvas) { draw.maskCanvas = document.createElement('canvas'); draw.maskCtx = draw.maskCanvas.getContext('2d'); }
+        var mc = draw.maskCanvas, mx = draw.maskCtx;
+        mc.width = canvas.width; mc.height = canvas.height;
+        mx.clearRect(0, 0, mc.width, mc.height);
+        var fontSize = Math.min(canvas.width * 0.15, 240);
+        mx.font = '400 ' + fontSize + 'px "JetBrains Mono", monospace';
+        mx.textAlign = 'center'; mx.textBaseline = 'middle';
+        mx.fillStyle = '#000';
+        mx.fillText('Saturation', mc.width / 2, mc.height * 0.35);
+        if (!draw.particles) draw.particles = [];
+        if (!draw.lastSpawn) draw.lastSpawn = 0;
+        var particles = draw.particles;
+        if (time - draw.lastSpawn > 0.15) {
+          draw.lastSpawn = time;
+          var imgData = mx.getImageData(0, 0, mc.width, mc.height);
+          var px = imgData.data;
+          for (var s = 0; s < 8; s++) {
+            var sc = Math.floor(Math.random() * cols);
+            var sx = sc * step + Math.floor(squareSize / 2);
+            if (sx >= mc.width) continue;
+            var bottomY = -1;
+            for (var sy = mc.height - 1; sy >= 0; sy--) {
+              var idx = (sy * mc.width + sx) * 4;
+              if (px[idx + 3] > 128) { bottomY = sy; break; }
+            }
+            if (bottomY < 0) continue;
+            particles.push({ x: sc * step, y: bottomY, speed: 0.4 + Math.random() * 1.2, alpha: 0.6 + Math.random() * 0.4, green: Math.random() > 0.4 });
+          }
+        }
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i]; p.y += p.speed; p.alpha -= 0.004;
+          if (p.alpha <= 0 || p.y > mc.height) { particles.splice(i, 1); continue; }
+          mx.globalAlpha = p.alpha; mx.fillRect(p.x, p.y, squareSize, squareSize);
+        }
+        mx.globalAlpha = 1;
+        if (particles.length > 300) particles.splice(0, particles.length - 300);
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(mc, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(draw);
+      }
+      resize(); draw();
+      window.addEventListener('resize', resize);
+    })();
+  </script>
+</body>
+</html>
