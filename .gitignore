@@ -1,0 +1,8 @@
+# Local Netlify folder
+.netlify
+
+# Eleventy output
+_site
+
+# Dependencies
+node_modules

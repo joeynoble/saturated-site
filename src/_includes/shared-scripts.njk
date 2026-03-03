@@ -1,0 +1,94 @@
+<script>
+  // ========== SCROLL REVEAL ==========
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // ========== NAV SHADOW ON SCROLL ==========
+  const nav = document.querySelector('.nav');
+  window.addEventListener('scroll', () => {
+    nav.style.boxShadow = window.scrollY > 10 ? '0 1px 8px rgba(0,0,0,0.06)' : 'none';
+  });
+
+  // ========== BOTTOM SATURATION TEXT CANVAS ==========
+  (function() {
+    const canvas = document.getElementById('saturation-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const squareSize = 10;
+    const gap = 3;
+    const step = squareSize + gap;
+    let cols, rows, time = 0;
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      cols = Math.ceil(canvas.width / step) + 1;
+      rows = Math.ceil(canvas.height / step) + 1;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      time += 0.004;
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var x = c * step;
+          var y = r * step;
+          var wave = Math.sin(c * 0.3 + r * 0.25 - time * 3) * 0.5 + 0.5;
+          var color, alpha;
+          if (wave > 0.5) { color = '16, 185, 129'; alpha = 0.3 + wave * 0.5; }
+          else { color = '209, 213, 219'; alpha = 0.35 + wave * 0.35; }
+          ctx.fillStyle = 'rgba(' + color + ',' + alpha + ')';
+          ctx.fillRect(x, y, squareSize, squareSize);
+        }
+      }
+      if (!draw.maskCanvas) { draw.maskCanvas = document.createElement('canvas'); draw.maskCtx = draw.maskCanvas.getContext('2d'); }
+      var mc = draw.maskCanvas, mx = draw.maskCtx;
+      mc.width = canvas.width; mc.height = canvas.height;
+      mx.clearRect(0, 0, mc.width, mc.height);
+      var fontSize = Math.min(canvas.width * 0.15, 240);
+      mx.font = '400 ' + fontSize + 'px "JetBrains Mono", monospace';
+      mx.textAlign = 'center'; mx.textBaseline = 'middle';
+      mx.fillStyle = '#000';
+      mx.fillText('Saturation', mc.width / 2, mc.height * 0.35);
+      if (!draw.particles) draw.particles = [];
+      if (!draw.lastSpawn) draw.lastSpawn = 0;
+      var particles = draw.particles;
+      if (time - draw.lastSpawn > 0.15) {
+        draw.lastSpawn = time;
+        var imgData = mx.getImageData(0, 0, mc.width, mc.height);
+        var px = imgData.data;
+        for (var s = 0; s < 8; s++) {
+          var sc = Math.floor(Math.random() * cols);
+          var sx = sc * step + Math.floor(squareSize / 2);
+          if (sx >= mc.width) continue;
+          var bottomY = -1;
+          for (var sy = mc.height - 1; sy >= 0; sy--) {
+            var idx = (sy * mc.width + sx) * 4;
+            if (px[idx + 3] > 128) { bottomY = sy; break; }
+          }
+          if (bottomY < 0) continue;
+          particles.push({ x: sc * step, y: bottomY, speed: 0.4 + Math.random() * 1.2, alpha: 0.6 + Math.random() * 0.4, green: Math.random() > 0.4 });
+        }
+      }
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i]; p.y += p.speed; p.alpha -= 0.004;
+        if (p.alpha <= 0 || p.y > mc.height) { particles.splice(i, 1); continue; }
+        mx.globalAlpha = p.alpha; mx.fillRect(p.x, p.y, squareSize, squareSize);
+      }
+      mx.globalAlpha = 1;
+      if (particles.length > 300) particles.splice(0, particles.length - 300);
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(mc, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    window.addEventListener('resize', resize);
+  })();
+</script>

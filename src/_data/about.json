@@ -1,0 +1,35 @@
+{
+  "badge": "Our Story",
+  "heading": "A new kind of agency",
+  "desc": "Built at the intersection of growth marketing expertise and AI-native strategy. We don't bolt AI onto old playbooks — we started from scratch.",
+  "team": [
+    {
+      "name": "Justin Setzer",
+      "initials": "JS",
+      "role": "CEO, Demand Curve",
+      "bio": "Leads the strategic vision behind Saturation and oversees the Demand Curve growth marketing network.",
+      "color": "#10b981"
+    },
+    {
+      "name": "Joey Noble",
+      "initials": "JN",
+      "role": "Creative Strategist",
+      "bio": "Shapes the brand narrative and creative direction for Saturation's client engagements.",
+      "color": "#6366f1"
+    },
+    {
+      "name": "Devon Reynolds",
+      "initials": "DR",
+      "role": "Creative Strategist",
+      "bio": "Drives content strategy and messaging frameworks that help brands show up in AI conversations.",
+      "color": "#f59e0b"
+    },
+    {
+      "name": "Team Hire",
+      "initials": "TH",
+      "role": "AI Search Specialist",
+      "bio": "We're actively building the team. Interested in joining? Reach out through our contact page.",
+      "color": "#8b5cf6"
+    }
+  ]
+}
