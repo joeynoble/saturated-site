@@ -843,7 +843,7 @@ permalink: /
 
     /* ========== DIVIDER STRIP ========== */
     .divider-strip {
-      height: 32px;
+      height: 20px;
       border-top: 1px solid #e5e7eb;
       border-bottom: 1px solid #e5e7eb;
       background-image: repeating-linear-gradient(
@@ -4212,5 +4212,41 @@ permalink: /
   </script>
 
   {% include "shared-scripts.njk" %}
+
+  <!-- GSAP for CTA animation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // SECTION HEADINGS — word-by-word slide up
+    gsap.utils.toArray('.narrative-heading, .diff-heading, .process-heading, .steps-heading').forEach(function(heading) {
+      var text = heading.innerHTML;
+      heading.innerHTML = text.replace(/(\S+)/g, '<span class="gsap-word" style="display:inline-block;overflow:hidden"><span class="gsap-word-inner" style="display:inline-block">$1</span></span>');
+      var words = heading.querySelectorAll('.gsap-word-inner');
+      gsap.from(words, {
+        scrollTrigger: { trigger: heading, start: 'top 80%' },
+        yPercent: 110, duration: 0.7, stagger: 0.04, ease: 'power3.out'
+      });
+    });
+
+    // CTA SECTION — dramatic entrance
+    var ctaSection = document.querySelector('.cta-section');
+    if (ctaSection) {
+      var ctaTl = gsap.timeline({
+        scrollTrigger: { trigger: ctaSection, start: 'top 75%' }
+      });
+      ctaTl
+        .from(ctaSection.querySelector('.cta-content h2') || ctaSection.querySelector('h2'), {
+          y: 60, opacity: 0, duration: 0.8, ease: 'power3.out'
+        })
+        .from(ctaSection.querySelectorAll('.cta-content p, .cta-content .section-ctas'), {
+          y: 40, opacity: 0, duration: 0.6, stagger: 0.15, ease: 'power3.out'
+        }, '-=0.4')
+        .from('.cta-stripe', {
+          scaleX: 0, transformOrigin: 'left center', duration: 0.6, stagger: 0.08, ease: 'power2.out'
+        }, '-=0.3');
+    }
+  </script>
 </body>
 </html>
